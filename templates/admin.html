@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block body %}
+<h2 class="font-display font-extrabold text-4xl">Kelola armada</h2>
+<p class="text-chalk/70 mt-1">Hanya ADMIN yang bisa menambah, mengubah, dan menghapus motor.</p>
+<form method="post" action="{{ url_for('save') }}" class="bg-chalk text-ink rounded-3xl p-6 mt-6 grid sm:grid-cols-5 gap-3 items-end shadow-[8px_8px_0_#0F1B24]">
+ <input type="hidden" name="t" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ edit.id if edit }}">
+ <label class="text-sm font-medium sm:col-span-2">Nama motor<input name="nama" required value="{{ edit.nama if edit }}" class="mt-1 w-full rounded-xl border-2 border-ink bg-white px-3 py-2"></label>
+ <label class="text-sm font-medium">Plat<input name="plat" required value="{{ edit.plat if edit }}" class="mt-1 w-full rounded-xl border-2 border-ink bg-white px-3 py-2 font-mono"></label>
+ <label class="text-sm font-medium">Tarif/hari<input name="tarif" type="number" min="10000" step="5000" required value="{{ edit.tarif if edit else 80000 }}" class="mt-1 w-full rounded-xl border-2 border-ink bg-white px-3 py-2"></label>
+ <label class="text-sm font-medium">Status<select name="status" class="mt-1 w-full rounded-xl border-2 border-ink bg-white px-3 py-2.5"><option>tersedia</option><option {{ 'selected' if edit and edit.status=='disewa' }}>disewa</option></select></label>
+ <button class="sm:col-span-5 rounded-xl bg-ink text-chalk font-bold py-2.5">{{ 'Simpan perubahan' if edit else 'Tambah motor' }}</button></form>
+<div class="mt-6 overflow-x-auto"><table class="w-full min-w-[34rem] text-left"><thead class="text-chalk/60 text-sm"><tr><th class="py-2 font-medium">Plat</th><th class="font-medium">Motor</th><th class="font-medium">Tarif</th><th class="font-medium">Status</th><th></th></tr></thead><tbody>
+{% for m in motors %}<tr class="border-t border-chalk/15"><td class="py-3"><span class="plate">{{ m.plat }}</span></td><td class="font-bold">{{ m.nama }}</td><td class="font-mono text-sm">Rp {{ '{:,}'.format(m.tarif).replace(',', '.') }}</td>
+ <td><span class="rounded-full px-3 py-1 text-xs font-bold text-ink {{ 'bg-mint' if m.status=='tersedia' else 'bg-coral' }}">{{ m.status }}</span></td>
+ <td class="text-right whitespace-nowrap"><a href="{{ url_for('admin', edit=m.id) }}" class="inline-block p-2 rounded-lg hover:bg-chalk/10" aria-label="Ubah {{ m.nama }}">{{ ic('pen') }}</a>
+ <form method="post" action="{{ url_for('hapus', mid=m.id) }}" class="inline"><input type="hidden" name="t" value="{{ csrf() }}"><button class="p-2 rounded-lg hover:bg-coral hover:text-ink" aria-label="Hapus {{ m.nama }}">{{ ic('trash') }}</button></form></td></tr>{% endfor %}
+</tbody></table></div>
+<h3 class="font-display font-extrabold text-2xl mt-12">Log aktivitas</h3>
+<p class="text-chalk/70 mt-1">50 kejadian terbaru, waktu WIB. Login gagal dan akses ditolak ditandai merah muda: itu bahan untuk memantau serangan dan penyalahgunaan hak akses.</p>
+<div class="flex flex-wrap items-center gap-2 mt-4">
+ {% for k,l in [('all','Semua'),('warn','Peringatan')] %}<a href="{{ url_for('admin', log=k) }}" class="rounded-full px-4 py-2 text-sm font-medium border {{ 'bg-chalk text-ink border-chalk' if lf==k else 'border-chalk/30 hover:bg-chalk/10' }}">{{ l }}</a>{% endfor %}
+ <span class="ml-2 text-sm text-chalk/70"><b class="text-coral">{{ nwarn }}</b> peringatan tercatat</span></div>
+<div class="mt-4 overflow-x-auto"><table class="w-full min-w-[42rem] text-left text-sm"><thead class="text-chalk/60"><tr><th class="py-2 font-medium">Waktu</th><th class="font-medium">Kejadian</th><th class="font-medium">User</th><th class="font-medium">Detail</th><th class="font-medium">IP</th></tr></thead><tbody>
+{% for l in logs %}{% set bad = l.event in ('LOGIN_GAGAL','LOGIN_DIBLOKIR','AKSES_DITOLAK') %}<tr class="border-t border-chalk/15"><td class="py-2.5 font-mono text-xs whitespace-nowrap">{{ l.ts }}</td>
+ <td><span class="rounded-full px-2.5 py-0.5 text-xs font-bold text-ink {{ 'bg-coral' if bad else ('bg-lemon' if l.event=='SEWA' else 'bg-mint') }}">{{ l.event }}</span></td>
+ <td class="font-medium">{{ l.username }} <span class="text-chalk/50 text-xs">{{ l.role }}</span></td><td class="text-chalk/80">{{ l.detail }}</td><td class="font-mono text-xs text-chalk/60">{{ l.ip }}</td></tr>
+{% else %}<tr><td colspan="5" class="py-6 text-chalk/70">Belum ada kejadian tercatat.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

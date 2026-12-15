@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block guest %}
+<section class="peg min-h-screen grid md:grid-cols-2">
+ <div class="flex flex-col items-center justify-center gap-8 p-8">
+  <svg viewBox="0 0 200 200" class="w-60 md:w-72" role="img" aria-label="Kontak kunci motor"><circle cx="100" cy="100" r="94" fill="#0F1B24"/>
+   <circle cx="100" cy="100" r="80" fill="none" stroke="#EEF2EE" stroke-opacity=".3" stroke-width="5" stroke-dasharray="2 7"/>
+   <circle cx="100" cy="100" r="42" fill="#F4D03F"/>
+   <g style="transform-origin:100px 100px;transform:rotate(-45deg)"><rect x="94" y="52" width="12" height="48" rx="3" fill="#EEF2EE"/><rect x="78" y="22" width="44" height="36" rx="14" fill="#F0768B"/><circle cx="100" cy="40" r="7" fill="#0F1B24"/></g>
+   <circle cx="100" cy="100" r="9" fill="#0F1B24"/></svg>
+  <h1 class="font-display font-extrabold text-4xl md:text-6xl leading-none text-center max-w-md">Satu papan, semua kunci motor.</h1></div>
+ <div class="flex items-center justify-center p-6">
+  <form method="post" class="bg-chalk text-ink rounded-3xl p-8 w-full max-w-sm shadow-[10px_10px_0_#0F1B24]">
+   <input type="hidden" name="t" value="{{ csrf() }}"><span class="plate">RODA KUNCI</span>
+   <h2 class="font-display font-extrabold text-3xl mt-3">Masuk dulu</h2>
+   <label class="block mt-6 text-sm font-medium" for="u">Username</label><input id="u" name="username" required autocomplete="username" class="mt-1 w-full rounded-xl border-2 border-ink bg-white px-3 py-2.5">
+   <label class="block mt-4 text-sm font-medium" for="p">Password</label><input id="p" name="password" type="password" required autocomplete="current-password" class="mt-1 w-full rounded-xl border-2 border-ink bg-white px-3 py-2.5">
+   {% if err %}<p class="mt-3 text-sm font-medium text-[#B3203F]" role="alert">{{ err }}</p>{% endif %}
+   <button class="mt-6 w-full flex items-center justify-center gap-2 rounded-xl bg-ink text-chalk font-bold py-3 hover:bg-board">Putar kunci {{ ic('key') }}</button>
+  </form></div></section>
+{% endblock %}

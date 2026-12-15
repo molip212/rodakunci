@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RodaKunci</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{display:['"Bricolage Grotesque"','sans-serif'],mono:['"JetBrains Mono"','monospace']},colors:{board:'#1E3B47',deep:'#142830',chalk:'#EEF2EE',ink:'#0F1B24',lemon:'#F4D03F',mint:'#7ECFC0',coral:'#F0768B'}}}}</script>
+<style>
+body{background:#1E3B47;color:#EEF2EE;font-family:'Bricolage Grotesque',sans-serif}
+.peg{background-image:radial-gradient(rgba(238,242,238,.16) 1.8px,transparent 2px);background-size:30px 30px}
+.plate{display:inline-block;font:700 .8rem 'JetBrains Mono',monospace;background:#0F1B24;color:#EEF2EE;padding:.1rem .5rem;border-radius:.3rem;outline:2px solid #EEF2EE;outline-offset:-4px;letter-spacing:.06em}
+.tag{transform-origin:50% 0}.tag:hover{animation:sway 1s ease-in-out}
+@keyframes sway{25%{transform:rotate(3deg)}75%{transform:rotate(-3deg)}}
+#arc{animation:arc 1.2s ease-out}@keyframes arc{from{stroke-dasharray:0 100}}
+#needle{animation:nd 1.2s cubic-bezier(.3,1.3,.5,1)}@keyframes nd{from{transform:rotate(-90deg)}}
+.stamp{border:5px solid #F0768B;color:#F0768B;transform:rotate(-5deg)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+:focus-visible{outline:3px solid #F4D03F;outline-offset:2px}
+</style></head><body class="min-h-screen">
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+<symbol id="i-bike" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><path d="M2.59 17.41A2 2 0 0 0 2 18.83V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.17a2 2 0 0 0 1.41-.59l.81-.81a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></symbol>
+</svg>
+{% macro ic(n) %}<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-{{n}}"/></svg>{% endmacro %}
+{% if session.user %}
+<div class="md:flex min-h-screen">
+<aside class="fixed bottom-0 inset-x-0 z-30 bg-deep flex items-center justify-around md:justify-start md:flex-col md:items-stretch md:sticky md:top-0 md:h-screen md:w-60 md:p-5 md:gap-2 p-2">
+ <div class="hidden md:block mb-6"><span class="font-display font-extrabold text-2xl">RodaKunci</span><p class="text-sm text-chalk/60">Papan kunci rental</p></div>
+ {% for ep,i,l in [('dashboard','gauge','Dashboard'),('armada','bike','Papan kunci'),('admin','shield' if session.role=='ADMIN' else 'lock','Admin')] %}
+ <a href="{{ url_for(ep) }}" class="flex md:flex-row flex-col items-center gap-1 md:gap-3 px-3 py-2 md:py-2.5 rounded-xl text-sm md:text-base font-medium {{ 'bg-lemon text-ink' if request.endpoint==ep else 'text-chalk/75 hover:bg-chalk/10' }}">{{ ic(i) }}{{ l }}</a>
+ {% endfor %}
+ <form method="post" action="{{ url_for('logout') }}" class="hidden md:block mt-auto border-t border-chalk/15 pt-4"><input type="hidden" name="t" value="{{ csrf() }}">
+  <p class="font-bold">{{ session.user }}</p><span class="inline-block mt-1 rounded-full px-2.5 py-0.5 text-xs font-bold bg-lemon text-ink">{{ session.role }}</span>
+  <button class="mt-4 flex items-center gap-2 text-chalk/70 hover:text-chalk">{{ ic('out') }}Keluar</button></form>
+</aside>
+<main class="peg flex-1 p-5 md:p-10 pb-28 md:pb-10 min-w-0">
+ {% for m in get_flashed_messages() %}<div class="mb-4 rounded-xl bg-lemon text-ink font-bold px-4 py-3">{{ m }}</div>{% endfor %}
+ {% block body %}{% endblock %}
+</main></div>
+{% else %}{% block guest %}{% endblock %}{% endif %}
+</body></html>

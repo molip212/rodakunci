@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block body %}
+<h2 class="font-display font-extrabold text-4xl">Papan kunci</h2>
+<p class="text-chalk/70 mt-1">Kunci yang menggantung berarti motornya ada. Pilih lama sewa lalu ambil kuncinya.</p>
+<div class="flex gap-2 mt-6">{% for k,l in [('all','Semua'),('tersedia','Tersedia'),('disewa','Dibawa')] %}
+<a href="{{ url_for('armada', f=k) }}" class="rounded-full px-4 py-2 text-sm font-medium border {{ 'bg-chalk text-ink border-chalk' if f==k else 'border-chalk/30 hover:bg-chalk/10' }}">{{ l }}</a>{% endfor %}</div>
+{% set cols=['#F4D03F','#7ECFC0','#F0768B','#8DB8E8','#E7B98A','#B9E07A'] %}
+<div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-4 mt-6">
+{% for m in motors %}{% set free = m.status=='tersedia' %}
+<div class="tag relative pt-6"><span class="absolute top-0 left-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-chalk"></span><span class="absolute top-1 left-1/2 w-px h-8 bg-chalk/70"></span>
+ <div class="relative rounded-[1.6rem] border-2 p-4 pt-8 {{ 'border-ink text-ink' if free else 'border-dashed border-chalk/40 text-chalk/70' }}" {% if free %}style="background:{{ cols[loop.index0 % 6] }}"{% endif %}>
+  <span class="absolute top-3 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-board border-2 {{ 'border-ink' if free else 'border-chalk/40' }}"></span>
+  <span class="plate">{{ m.plat }}</span><b class="block font-display text-xl leading-tight mt-3">{{ m.nama }}</b>
+  <p class="font-mono text-sm font-bold mt-3">Rp {{ '{:,}'.format(m.tarif).replace(',', '.') }}/hari</p>
+  {% if free %}<form method="post" action="{{ url_for('sewa', mid=m.id) }}" class="mt-3 flex gap-2"><input type="hidden" name="t" value="{{ csrf() }}">
+   <select name="hari" aria-label="Lama sewa" class="rounded-lg border-2 border-ink bg-chalk px-2 py-1.5 text-sm">{% for i in range(1,15) %}<option value="{{ i }}" {{ 'selected' if i==3 }}>{{ i }} hari</option>{% endfor %}</select>
+   <button class="flex-1 flex items-center justify-center gap-1 rounded-lg bg-ink text-chalk font-bold text-sm py-1.5">{{ ic('key') }}Ambil</button></form>
+  {% else %}<p class="mt-3 text-sm font-medium">Dibawa {{ m.pemakai or 'penyewa' }}</p>{% endif %}
+ </div></div>
+{% else %}<p class="col-span-full text-chalk/70">Tidak ada motor di filter ini.</p>{% endfor %}</div>
+{% endblock %}
